@@ -7,7 +7,9 @@ This blog shows what we have done to reproduce the work described in NeRF in the
 The NeRF[2] algorithm attempts to represent a 3D scene using a fully-connected (non-convolutional) deep network that models light rays bouncing off the objects in the scene. The model input is a single continuous 5D coordinate (spatial location (x, y, z) and viewing direction (θ, φ)) whose output is the volume density and view-dependent emitted radiance at that spatial location. Views can be synthesized by querying 5D coordinates along camera rays and using classic volume rendering techniques to project the output colors and densities into an image.
 ### 2. RawNeRF
 RawNeRF takes NeRF and adjusts it so it can directly be trained on linear raw images. This preserves the full dynamic range of the input images. This preservation allows for maximum post-processing flexibility, letting users modify exposure, white balance, and tonemapping during scene generation. Figure 1 shows the pipeline difference between the two algorithms. The algorithm was created by adjusting a special implementation of Neural Radiance Fields called MipNeRF[3]. MipNeRF is a version of NeRF where the authors used anti-aliased conical frustums instead of rays, this reduced the objectionable aliasing artifacts and improved the ability to represent fine details. On top of this, it also performs 7% faster than NeRF did. The results presented in the RawNeRF paper show that it outperforms MipNeRF and many state of the art denoisers, especially for darker scenes. They show this using the peak signal-to-noise ratio (PSNR) and structural similarity index measure (SSIM), a metric for denoising performance and reconstruction performance respectively.
-[[/images/image7.png]]
+
+
+[[https://github.com/svenvdvoort/mipnerf/blob/main/images/image7.png]]
 
 ## Reproduction
 Just like the original paper, we base our implementation of RawNeRF on the codebase of MipNeRF which is publicly available (https://github.com/google/mipnerf). Our implementation including utility scripts can be found on a fork of the MipNeRF repository (https://github.com/svenvdvoort/mipnerf).
@@ -30,16 +32,29 @@ In order to evaluate the raw image output, we use the process method also descri
 
 ## Results
 Figures 2a and 2b show the PSNR scores for the small resolution dataset for MipNeRF and RawNeRF respectively. 
+[[https://github.com/svenvdvoort/mipnerf/blob/main/images/image9.png]]
+
 Figures 3a and 3b show the PSNR scores for the large resolution dataset for MipNeRF and RawNeRF respectively. 
+[[https://github.com/svenvdvoort/mipnerf/blob/main/images/image1.png]]
 
 Figures 4a and 4b show the SSIM scores for the small resolution dataset for MipNeRF and RawNeRF respectively. 
+[[https://github.com/svenvdvoort/mipnerf/blob/main/images/image2.png]]
+
 Figures 5a and 5b show the SSIM scores for the large resolution dataset for MipNeRF and RawNeRF respectively. 
+[[https://github.com/svenvdvoort/mipnerf/blob/main/images/image4.png]]
+
 Figures 6a and 6b show the loss during training for the small dataset for MipNeRF and RawNeRF respectively.
+[[https://github.com/svenvdvoort/mipnerf/blob/main/images/image5.png]]
 
 Figures 7a and 7b show the loss during training for the small dataset for MipNeRF and RawNeRF respectively.
-
+[[https://github.com/svenvdvoort/mipnerf/blob/main/images/image4.png]]
 
 Figure 8: Gifs of the processed results of RawNeRF trained on the 100x100 dataset. The color and depth outputs are shown respectively.
+
+
+<img src="https://github.com/svenvdvoort/mipnerf/blob/main/images/image6.gif" width="250" height="250" />
+[[https://github.com/svenvdvoort/mipnerf/blob/main/images/image8.gif]]
+
 
 ## Discussion
 The results shown in the section above suggest that MipNeRF performs slightly better than our implementation of RawNeRF on both of the created datasets. Figures 2 and 3 show that the average PSNR scores are higher for MipNeRF than RawNeRF, the same holds for the SSIM scores shown in Figures 4 and 5. A potential explanation for this could be that the raw images used to train RawNeRF with, in our case have little to no noise, which is something RawNeRF handles better than MipNeRF according to the RawNeRF paper. Another reason could be that the small size of the images compared to the images in the original paper negatively affects RawNeRF.
